@@ -192,6 +192,88 @@ const LMS = (function () {
       { rank: 5, nama: 'Rizky Fauzan', exp: 850, tag: '🌟 Penjelajah', info: 'Streak 5 hari berturut-turut' },
       { rank: 6, nama: 'Tiara Maharani', exp: 720, tag: 'Penyelesai IPA', info: 'Selesai Modul IPA Bab 4' },
       { rank: 7, nama: 'Kevin Sanjaya', exp: 690, tag: 'Aktif', info: 'Aktif 30 menit yang lalu' }
+    ],
+
+    // Daftar Kuis Interaktif Sesuai Mata Pelajaran
+    quizzes: [
+      {
+        id: 'pecahan',
+        aliases: ['pecahan', 'matematika', 'mat', '1'],
+        subject: 'Matematika',
+        subject_icon: 'calculate',
+        theme_color: 'primary',
+        bab: 'Bab 3: Misi Pecahan',
+        judul: 'Tantangan Matematika: Petualangan Pecahan',
+        durasi_detik: 525, // 08:45
+        durasi_label: '08:45',
+        exp_reward: 500,
+        badge_reward: 'Ahli Matematika',
+        badge_icon: 'calculate',
+        soal_ke: 4,
+        total_soal: 5,
+        visual_type: 'svg_cake',
+        question_text: 'Ibu memotong 1 loyang kue bolu menjadi <strong>8 bagian sama besar</strong>. Budi memakan <strong>3 potong</strong> kue tersebut. Berapakah nilai pecahan bagian kue yang dimakan Budi?',
+        options: [
+          { key: 'A', text: '3/8', is_correct: true },
+          { key: 'B', text: '5/8', is_correct: false },
+          { key: 'C', text: '1/8', is_correct: false },
+          { key: 'D', text: '8/3', is_correct: false }
+        ],
+        explanation: 'Bagian yang dimakan adalah pembilang (3), dan jumlah seluruh potongan kue adalah penyebut (8), sehingga nilai pecahannya adalah 3/8.',
+        success_message: 'Jawabanmu tepat! Kamu telah menyelesaikan tantangan konsep pecahan dasar.'
+      },
+      {
+        id: 'ekosistem',
+        aliases: ['ekosistem', 'ipa', 'sains', '2'],
+        subject: 'Ilmu Pengetahuan Alam',
+        subject_icon: 'biotech',
+        theme_color: 'primary',
+        bab: 'Bab 1: Ekosistem Sawah',
+        judul: 'Misi Sains: Rantai Makanan di Sawah Taraban',
+        durasi_detik: 600, // 10:00
+        durasi_label: '10:00',
+        exp_reward: 400,
+        badge_reward: 'Bintang Sains',
+        badge_icon: 'science',
+        soal_ke: 3,
+        total_soal: 5,
+        visual_type: 'food_chain',
+        question_text: 'Perhatikan bagan rantai makanan sawah di atas: <strong>Padi ➔ Belalang ➔ Katak ➔ Ular</strong>. Jika petani membasmi semua belalang dengan racun serangga, apa yang akan terjadi pada populasi katak?',
+        options: [
+          { key: 'A', text: 'Populasi katak berkurang karena kehabisan makanan', is_correct: true },
+          { key: 'B', text: 'Populasi katak bertambah banyak dengan cepat', is_correct: false },
+          { key: 'C', text: 'Tanaman padi mati karena dimakan oleh katak', is_correct: false },
+          { key: 'D', text: 'Ular mulai beralih memakan padi di sawah', is_correct: false }
+        ],
+        explanation: 'Belalang adalah sumber makanan utama katak. Jika belalang musnah, katak kekurangan makanan sehingga populasinya akan menurun drastis.',
+        success_message: 'Luar biasa! Kamu memahami hubungan rantai makanan dan ekosistem sawah dengan sempurna.'
+      },
+      {
+        id: 'fabel',
+        aliases: ['fabel', 'indonesia', 'bahasa', 'bahasa_indonesia', '3'],
+        subject: 'Bahasa Indonesia',
+        subject_icon: 'menu_book',
+        theme_color: 'tertiary',
+        bab: 'Bab 2: Teks Fabel',
+        judul: 'Kuis Kilat: Menemukan Ide Pokok Cerita Fabel',
+        durasi_detik: 450, // 07:30
+        durasi_label: '07:30',
+        exp_reward: 250,
+        badge_reward: 'Kutu Buku',
+        badge_icon: 'auto_stories',
+        soal_ke: 2,
+        total_soal: 5,
+        visual_type: 'fable_card',
+        question_text: 'Berdasarkan kutipan teks fabel Nusantara di atas, apakah <strong>ide pokok</strong> (gagasan utama) dari paragraf tersebut?',
+        options: [
+          { key: 'A', text: 'Sungai di tengah hutan jati yang mengalir deras', is_correct: false },
+          { key: 'B', text: 'Kerja sama kawanan semut merah memindahkan butir jagung', is_correct: true },
+          { key: 'C', text: 'Kancil yang sedang lapar dan mencari makan siang', is_correct: false },
+          { key: 'D', text: 'Biji jagung manis yang terjatuh di pinggir jalan', is_correct: false }
+        ],
+        explanation: 'Ide pokok menceritakan inti peristiwa utama paragraf, yaitu gotong royong sekawanan semut merah yang gigih memindahkan makanan bersama-sama.',
+        success_message: 'Hebat! Kamu berhasil menemukan gagasan pokok dan pesan moral dalam cerita fabel nusantara.'
+      }
     ]
   };
 
@@ -264,7 +346,8 @@ const LMS = (function () {
     },
 
     toQuiz: function (quizId) {
-      if (hasWindow) window.location.href = 'quiz.html';
+      const url = quizId ? `quiz.html?id=${encodeURIComponent(quizId)}` : 'quiz.html';
+      if (hasWindow) window.location.href = url;
     },
 
     toLeaderboard: function () {
@@ -329,7 +412,12 @@ const LMS = (function () {
     data: DATA,
     auth: Auth,
     nav: Nav,
-    gamification: Gamification
+    gamification: Gamification,
+    getQuiz: function (quizId) {
+      const qId = String(quizId || 'pecahan').toLowerCase();
+      const list = DATA.quizzes || [];
+      return list.find(q => q.id === qId || (q.aliases && q.aliases.includes(qId))) || list[0];
+    }
   };
 })();
 
