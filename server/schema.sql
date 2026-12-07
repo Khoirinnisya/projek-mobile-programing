@@ -454,7 +454,41 @@ VALUES
      
     (5, 1, 5, 'Manakah pecahan di bawah ini yang nilainya paling besar?', 
      NULL, '1/8', '2/8', '4/8', '7/8', 'D', 
-     'Pada pecahan dengan penyebut yang sama, pecahan dengan pembilang terbesar (7) memiliki nilai paling besar.', 20)
+     'Pada pecahan dengan penyebut yang sama, pecahan dengan pembilang terbesar (7) memiliki nilai paling besar.', 20),
+
+    -- Quiz 2: Ilmu Pengetahuan Alam (Ekosistem Sawah Taraban)
+    (6, 2, 1, 'Perhatikan rantai makanan sawah: Padi -> Belalang -> Katak -> Ular. Jika petani membasmi semua belalang, apa yang terjadi pada populasi katak?',
+     'food_chain_sawah', 'Populasi katak berkurang karena kehabisan makanan', 'Populasi katak bertambah sangat cepat', 'Tanaman padi mati dimakan katak', 'Ular langsung memakan tanaman padi', 'A',
+     'Belalang adalah makanan utama katak. Jika belalang habis, katak kekurangan makanan sehingga populasinya menurun.', 20),
+    (7, 2, 2, 'Pada rantai makanan sawah Desa Taraban, makhluk hidup manakah yang berperan sebagai produsen?',
+     NULL, 'Belalang', 'Tanaman padi', 'Katak hijau', 'Burung elang', 'B',
+     'Tanaman padi merupakan tumbuhan hijau yang dapat membuat makanannya sendiri melalui fotosintesis sehingga berperan sebagai produsen.', 20),
+    (8, 2, 3, 'Makhluk hidup yang berperan menguraikan sisa-sisa tubuh tumbuhan dan hewan yang sudah mati menjadi zat hara tanah adalah...',
+     NULL, 'Konsumen I', 'Produsen', 'Dekomposer (pengurai)', 'Herbivora', 'C',
+     'Dekomposer seperti bakteri dan jamur tanah menguraikan sisa makhluk hidup mati menjadi nutrisi bagi tanaman.', 20),
+    (9, 2, 4, 'Dalam rantai makanan: Rumput -> Kelinci -> Serigala -> Pengurai, kelinci menduduki tingkat trofik sebagai...',
+     NULL, 'Produsen utama', 'Konsumen tingkat I (herbivora)', 'Konsumen tingkat II', 'Konsumen puncak', 'B',
+     'Kelinci memakan rumput (produsen) secara langsung, sehingga kelinci adalah konsumen tingkat I.', 20),
+    (10, 2, 5, 'Mengapa menjaga kelestarian katak dan ular di sawah penting bagi petani?',
+     NULL, 'Agar sawah menjadi kering', 'Membantu mengendalikan hama serangga dan tikus secara alami', 'Supaya tanaman padi tidak tumbuh tinggi', 'Menggantikan fungsi sinar matahari', 'B',
+     'Katak memakan serangga hama dan ular memakan tikus sawah, sehingga keseimbangan ekosistem tetap terjaga.', 20),
+
+    -- Quiz 3: Bahasa Indonesia (Ide Pokok Fabel Nusantara)
+    (11, 3, 1, 'Bacalah paragraf di atas dengan saksama! Apakah ide pokok dari cerita fabel "Semut Merah dan Kancil" tersebut?',
+     'fable_story_box', 'Sungai hutan jati mengalir sangat deras', 'Kerja sama kawanan semut merah memindahkan butir jagung', 'Kancil yang sedang tidur di bawah pohon', 'Butir jagung jatuh di tepi jalan desa', 'B',
+     'Ide pokok merupakan gagasan utama yang merangkum isi paragraf, yaitu kekompakan kawanan semut merah bergotong royong.', 20),
+    (12, 3, 2, 'Paragraf yang kalimat utamanya terletak di awal paragraf disebut paragraf...',
+     NULL, 'Deduktif', 'Induktif', 'Campuran', 'Naratif', 'A',
+     'Paragraf deduktif diawali oleh gagasan utama pada kalimat pertama lalu diikuti kalimat-kalimat penjelas.', 20),
+    (13, 3, 3, 'Apa ciri utama dari teks cerita fabel Nusantara?',
+     NULL, 'Berisi rumus berhitung matematika', 'Tokohnya adalah hewan yang berperilaku seperti manusia', 'Membahas sejarah berdirinya kerajaan', 'Berupa laporan hasil percobaan sains', 'B',
+     'Fabel adalah cerita fiksi dengan tokoh hewan yang dapat berbicara, berpikir, dan berinteraksi layaknya manusia.', 20),
+    (14, 3, 4, 'Pesan moral yang paling tepat dipetik dari kisah kawanan semut yang memindahkan jagung bersama-sama adalah...',
+     NULL, 'Pekerjaan berat terasa ringan jika dikerjakan bergotong royong', 'Jangan pernah berbagi makanan dengan teman', 'Lebih baik bekerja sendirian agar cepat selesai', 'Menghindari pekerjaan yang melelahkan', 'A',
+     'Cerita tersebut mengajarkan nilai kebersamaan dan gotong royong dalam menyelesaikan masalah.', 20),
+    (15, 3, 5, 'Sinonim (persamaan kata) dari kata "gigih" dalam kalimat "Semut bekerja dengan gigih" adalah...',
+     NULL, 'Malas', 'Tekun dan pantang menyerah', 'Cepat menyerah', 'Acuh tak acuh', 'B',
+     'Gigih bermakna berketetapan hati, tekun, dan pantang menyerah dalam mencapai tujuan.', 20)
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval('questions_id_seq', (SELECT MAX(id) FROM questions));
