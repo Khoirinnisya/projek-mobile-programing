@@ -235,23 +235,23 @@
           </div>
 
           <!-- Filter Kelas (Pill Horizontal Scroll) -->
-          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            <button
-              class="px-4 py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md shadow-sm active:scale-95 transition-transform shrink-0 flex items-center gap-1.5 font-bold cursor-pointer">
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="class-filter-bar">
+            <button data-kelas="Kelas 5A" onclick="filterByClass('Kelas 5A', this)"
+              class="class-filter-btn px-4 py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md shadow-sm active:scale-95 transition-transform shrink-0 flex items-center gap-1.5 font-bold cursor-pointer">
               <span class="material-symbols-outlined text-[16px]"
                 style="font-variation-settings: 'FILL' 1;">groups</span>
               Kelas 5A
             </button>
-            <button
-              class="px-4 py-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container rounded-full font-label-md text-label-md shadow-2xs active:scale-95 transition-transform shrink-0 cursor-pointer font-semibold">
+            <button data-kelas="Kelas 5B" onclick="filterByClass('Kelas 5B', this)"
+              class="class-filter-btn px-4 py-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container rounded-full font-label-md text-label-md shadow-2xs active:scale-95 transition-transform shrink-0 cursor-pointer font-semibold">
               Kelas 5B
             </button>
-            <button
-              class="px-4 py-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container rounded-full font-label-md text-label-md shadow-2xs active:scale-95 transition-transform shrink-0 cursor-pointer font-semibold">
+            <button data-kelas="Kelas 6A" onclick="filterByClass('Kelas 6A', this)"
+              class="class-filter-btn px-4 py-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container rounded-full font-label-md text-label-md shadow-2xs active:scale-95 transition-transform shrink-0 cursor-pointer font-semibold">
               Kelas 6A
             </button>
-            <button
-              class="px-4 py-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container rounded-full font-label-md text-label-md shadow-2xs active:scale-95 transition-transform shrink-0 cursor-pointer font-semibold">
+            <button data-kelas="Kelas 6B" onclick="filterByClass('Kelas 6B', this)"
+              class="class-filter-btn px-4 py-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container rounded-full font-label-md text-label-md shadow-2xs active:scale-95 transition-transform shrink-0 cursor-pointer font-semibold">
               Kelas 6B
             </button>
           </div>
@@ -289,7 +289,7 @@
             class="absolute top-1/2 -left-8 w-24 h-24 rounded-full bg-primary-container/20 blur-xl pointer-events-none">
           </div>
 
-          <div class="flex items-end justify-center gap-2 pt-6 pb-2 relative z-10">
+          <div class="flex items-end justify-center gap-2 pt-6 pb-2 relative z-10" id="podium-container">
 
             <!-- Juara 2: Budi Pratama (Kamu) -->
             <div class="flex-1 flex flex-col items-center max-w-[110px]">
@@ -396,11 +396,12 @@
         <!-- Siswa Lainnya List Header -->
         <div class="px-4 pt-6 pb-2 flex items-center justify-between">
           <span class="font-headline-sm text-headline-sm text-on-surface font-extrabold">Peringkat Lainnya</span>
-          <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">28 Siswa Terdaftar</span>
+          <span class="font-label-sm text-label-sm text-on-surface-variant font-medium" id="leaderboard-total-count">28
+            Siswa Terdaftar</span>
         </div>
 
         <!-- Siswa List Container (Dense Rank list) -->
-        <div class="flex flex-col px-4 gap-2.5 pb-6">
+        <div class="flex flex-col px-4 gap-2.5 pb-6" id="leaderboard-list">
 
           <!-- Peringkat 4: Annisa Putri -->
           <div
@@ -518,7 +519,7 @@
         class="w-full bg-surface-container-lowest/95 backdrop-blur-md rounded-2xl shadow-xl p-3 flex flex-col gap-2.5 border border-surface-container-high">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <div
+            <div id="sticky-rank-badge"
               class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md shadow-sm shrink-0 font-extrabold">
               #2
             </div>
@@ -528,7 +529,7 @@
                 <span class="font-label-sm text-[11px] text-primary font-extrabold" id="sticky-exp-text">• 1.250
                   EXP</span>
               </div>
-              <p class="font-body-sm text-[11px] text-on-surface-variant truncate">
+              <p class="font-body-sm text-[11px] text-on-surface-variant truncate" id="sticky-rank-message">
                 Butuh <span class="font-bold text-secondary">401 EXP lagi</span> untuk menyalip Juara 1 Siti! 🚀
               </p>
             </div>
@@ -588,6 +589,39 @@
 
   <!-- Interactive Client Script -->
   <script>
+    let allLeaderboardData = [];
+    let currentUserData = null;
+    let activeClassFilter = 'Kelas 5A';
+    const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=80';
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatExp(num) {
+      return Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'S').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function isSameStudent(item, user) {
+      if (!item || !user) return false;
+      if (item.id != null && user.id != null && Number(item.id) === Number(user.id)) return true;
+      if (item.nama_lengkap && user.nama_lengkap) {
+        return item.nama_lengkap.trim().toLowerCase() === user.nama_lengkap.trim().toLowerCase();
+      }
+      return false;
+    }
+
     function switchTimeTab(tab) {
       const mingguBtn = document.getElementById('tab-minggu');
       const allBtn = document.getElementById('tab-all');
@@ -602,26 +636,308 @@
       }
     }
 
-    // Hydrate from localStorage
+    function filterByClass(kelasName, btnEl) {
+      activeClassFilter = kelasName;
+
+      // Update active pill styling
+      const buttons = document.querySelectorAll('.class-filter-btn');
+      buttons.forEach(btn => {
+        const label = btn.getAttribute('data-kelas') || btn.textContent.trim();
+        if (btn === btnEl || label === kelasName) {
+          btn.className = 'class-filter-btn px-4 py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md shadow-sm active:scale-95 transition-transform shrink-0 flex items-center gap-1.5 font-bold cursor-pointer';
+          btn.innerHTML = `<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">groups</span> ${escapeHtml(label)}`;
+        } else {
+          btn.className = 'class-filter-btn px-4 py-2 bg-surface-container-low text-on-surface-variant hover:bg-surface-container rounded-full font-label-md text-label-md shadow-2xs active:scale-95 transition-transform shrink-0 cursor-pointer font-semibold';
+          btn.textContent = label;
+        }
+      });
+
+      if (allLeaderboardData.length > 0) {
+        applyFilterAndRender();
+      }
+    }
+
+    function matchesClass(itemKelas, targetFilter) {
+      const k = String(itemKelas || '').trim().toLowerCase();
+      const t = String(targetFilter || '').trim().toLowerCase();
+      if (!t || t === 'semua') return true;
+      const shortT = t.replace('kelas ', '').trim();
+      return k === t || k === shortT || (t === 'kelas 5a' && k === 'kelas 5');
+    }
+
+    function renderPodium(topThree, currentUser) {
+      const podiumContainer = document.getElementById('podium-container');
+      if (!podiumContainer) return;
+
+      if (!topThree || topThree.length === 0) {
+        podiumContainer.innerHTML = `
+          <div class="w-full py-8 text-center text-on-surface-variant text-sm font-medium">
+            Belum ada siswa terdaftar untuk filter kelas ini.
+          </div>
+        `;
+        return;
+      }
+
+      const rank1 = topThree[0] || null;
+      const rank2 = topThree[1] || null;
+      const rank3 = topThree[2] || null;
+
+      function buildRank1(item) {
+        if (!item) return '';
+        const isMe = isSameStudent(item, currentUser);
+        const avatar = escapeHtml(item.avatar_url || DEFAULT_AVATAR);
+        const nama = escapeHtml(item.nama_lengkap);
+        const kelas = escapeHtml(item.kelas || 'Kelas 5A');
+        const level = Number(item.level || 1);
+        const levelTitle = escapeHtml(item.level_title || 'Petualang');
+        const streak = Number(item.streak_days || 0);
+        const exp = formatExp(item.total_exp);
+
+        return `
+          <div class="flex-1 flex flex-col items-center max-w-[124px] -mt-4" title="${nama} • ${levelTitle}">
+            <div class="relative flex flex-col items-center mb-1">
+              <div class="animate-bounce">
+                <span class="text-2xl drop-shadow-md">👑</span>
+              </div>
+              <div class="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-secondary-container to-secondary-fixed shadow-lg ring-3 ${isMe ? 'ring-primary' : 'ring-secondary-container'}">
+                <img class="w-full h-full rounded-full object-cover" alt="${nama}" src="${avatar}" onerror="this.src='${DEFAULT_AVATAR}'" />
+                <span class="absolute -bottom-1 ${isMe ? 'bg-primary text-on-primary' : 'bg-secondary text-on-secondary'} px-2 py-0.5 text-[10px] font-label-sm rounded-full shadow-sm flex items-center gap-0.5 font-bold">
+                  <span class="material-symbols-outlined text-[10px]" style="font-variation-settings: 'FILL' 1;">star</span> ${isMe ? 'Kamu #1' : 'Juara 1'}
+                </span>
+              </div>
+            </div>
+            <span class="font-label-md text-label-md text-on-surface text-center truncate w-full mt-1.5 font-extrabold">${nama}</span>
+            <span class="text-[10px] text-on-surface-variant text-center truncate w-full font-semibold">Lv.${level} • ${kelas} • 🔥${streak}</span>
+            <div class="flex items-center gap-0.5 bg-secondary-container/20 px-2.5 py-0.5 rounded-full shadow-2xs mt-0.5 border border-secondary-container/30">
+              <span class="material-symbols-outlined text-secondary text-[14px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+              <span class="font-label-sm text-label-sm text-secondary font-extrabold">${exp}</span>
+            </div>
+            <div class="w-full h-32 mt-2 bg-gradient-to-t from-secondary-fixed to-secondary-container rounded-t-2xl flex flex-col items-center justify-start pt-3 shadow-lg relative border-t-2 border-secondary-fixed px-1">
+              <div class="w-8 h-8 rounded-full bg-surface-container-lowest text-secondary font-headline-sm text-headline-sm flex items-center justify-center shadow-sm font-extrabold">1</div>
+              <span class="font-label-sm text-[10px] text-on-secondary-container mt-1 uppercase tracking-wider font-extrabold truncate max-w-full text-center">Puncak</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildSidePodium(item, rankNum) {
+        if (!item) return '<div class="flex-1 max-w-[110px]"></div>';
+        const isMe = isSameStudent(item, currentUser);
+        const avatar = escapeHtml(item.avatar_url || DEFAULT_AVATAR);
+        const nama = escapeHtml(item.nama_lengkap);
+        const kelas = escapeHtml(item.kelas || 'Kelas 5A');
+        const level = Number(item.level || 1);
+        const levelTitle = escapeHtml(item.level_title || 'Petualang');
+        const streak = Number(item.streak_days || 0);
+        const exp = formatExp(item.total_exp);
+        const medal = rankNum === 2 ? '🥈' : '🥉';
+        const blockHeight = rankNum === 2 ? 'h-24' : 'h-20';
+        const blockGrad = rankNum === 2
+          ? 'from-surface-container-highest to-surface-container-high'
+          : 'from-surface-container to-surface-container-high';
+
+        return `
+          <div class="flex-1 flex flex-col items-center max-w-[110px]" title="${nama} • ${levelTitle}">
+            <div class="relative flex flex-col items-center mb-1">
+              <div class="w-7 h-7 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-stat-counter text-body-sm shadow-2xs mb-1 font-bold">
+                ${medal}
+              </div>
+              <div class="relative w-16 h-16 rounded-full p-1 bg-surface-container-lowest shadow-md ${isMe ? 'ring-2 ring-primary' : ''}">
+                <img class="w-full h-full rounded-full object-cover" alt="${nama}" src="${avatar}" onerror="this.src='${DEFAULT_AVATAR}'" />
+                ${isMe ? '<span class="absolute -bottom-1 -right-1 px-1.5 py-0.2 bg-primary-container text-on-primary font-label-sm text-[10px] rounded-full shadow font-extrabold">Kamu</span>' : ''}
+              </div>
+            </div>
+            <span class="font-label-sm text-label-sm text-on-surface text-center truncate w-full mt-1 font-extrabold">${nama}</span>
+            <span class="text-[10px] text-on-surface-variant text-center truncate w-full font-semibold">Lv.${level} • ${kelas} • 🔥${streak}</span>
+            <div class="flex items-center gap-0.5 bg-surface-container-lowest px-2 py-0.5 rounded-full shadow-2xs mt-0.5 border border-surface-container">
+              <span class="material-symbols-outlined text-secondary text-[12px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+              <span class="font-label-sm text-[11px] text-on-surface font-extrabold">${exp}</span>
+            </div>
+            <div class="w-full ${blockHeight} mt-2 bg-gradient-to-t ${blockGrad} rounded-t-2xl flex flex-col items-center justify-start pt-2 shadow-sm relative border-t-2 border-surface-container-high">
+              <div class="w-7 h-7 rounded-full bg-surface-container-lowest/90 text-on-surface font-headline-sm text-headline-sm flex items-center justify-center font-extrabold shadow-2xs">
+                ${rankNum}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      podiumContainer.innerHTML = `
+        ${buildSidePodium(rank2, 2)}
+        ${buildRank1(rank1)}
+        ${buildSidePodium(rank3, 3)}
+      `;
+    }
+
+    function renderLeaderboardList(otherStudents, currentUser, totalCount) {
+      const listContainer = document.getElementById('leaderboard-list');
+      const countEl = document.getElementById('leaderboard-total-count');
+      if (countEl) {
+        countEl.textContent = `${totalCount} Siswa Terdaftar`;
+      }
+      if (!listContainer) return;
+
+      if (totalCount === 0) {
+        listContainer.innerHTML = `
+          <div class="p-4 bg-surface-container-lowest rounded-2xl border border-surface-container text-center text-sm text-on-surface-variant">
+            Belum ada data peringkat siswa untuk kelas ini.
+          </div>
+        `;
+        return;
+      }
+
+      if (!otherStudents || otherStudents.length === 0) {
+        listContainer.innerHTML = `
+          <div class="p-4 bg-surface-container-lowest rounded-2xl border border-surface-container text-center text-xs font-medium text-on-surface-variant">
+            Semua siswa terdaftar di kelas ini sudah tampil pada Podium Top 3! 🏆
+          </div>
+        `;
+        return;
+      }
+
+      const avatarBgPalette = [
+        'bg-tertiary-container/30 text-on-tertiary-container',
+        'bg-secondary-fixed text-on-secondary-fixed',
+        'bg-primary-fixed text-on-primary-fixed',
+        'bg-surface-container-high text-on-surface-variant'
+      ];
+
+      listContainer.innerHTML = otherStudents.map((item, idx) => {
+        const rank = idx + 4;
+        const isMe = isSameStudent(item, currentUser);
+        const nama = escapeHtml(item.nama_lengkap);
+        const kelas = escapeHtml(item.kelas || 'Kelas 5A');
+        const level = Number(item.level || 1);
+        const levelTitle = escapeHtml(item.level_title || 'Petualang');
+        const streak = Number(item.streak_days || 0);
+        const exp = formatExp(item.total_exp);
+        const initials = getInitials(item.nama_lengkap);
+        const palette = avatarBgPalette[idx % avatarBgPalette.length];
+
+        const avatarHtml = item.avatar_url
+          ? `<img src="${escapeHtml(item.avatar_url)}" alt="${nama}" class="w-11 h-11 rounded-full object-cover shrink-0 border border-surface-container shadow-2xs" onerror="this.outerHTML='<div class=&quot;w-11 h-11 rounded-full ${palette} flex items-center justify-center shrink-0 font-label-md font-bold&quot;>${initials}</div>'">`
+          : `<div class="w-11 h-11 rounded-full ${palette} flex items-center justify-center shrink-0 font-label-md font-bold">${initials}</div>`;
+
+        return `
+          <div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-2xl shadow-xs hover:bg-surface-container-low transition-all active:scale-[0.99] border ${isMe ? 'border-primary ring-1 ring-primary/30 bg-primary/5' : 'border-surface-container'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-label-lg text-label-lg ${isMe ? 'text-primary' : 'text-on-surface-variant'} w-5 text-center shrink-0 font-bold">${rank}</span>
+              ${avatarHtml}
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-label-md text-label-md text-on-surface truncate font-bold">${nama}</span>
+                  ${isMe ? '<span class="bg-primary text-on-primary text-[10px] font-label-sm px-1.5 py-0.5 rounded-full shrink-0 font-extrabold">Kamu</span>' : ''}
+                  <span class="bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-label-sm px-1.5 py-0.5 rounded-full shrink-0 font-extrabold">Lv.${level} • ${levelTitle}</span>
+                </div>
+                <span class="font-body-sm text-body-sm text-on-surface-variant truncate">${kelas} • 🔥 Streak ${streak} hari</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 pl-2 shrink-0">
+              <span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+              <span class="font-label-md text-label-md text-on-surface font-extrabold">${exp}</span>
+              <span class="font-label-sm text-[11px] text-on-surface-variant font-medium">EXP</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateStickyAndHeader(dataList, currentUser) {
+      if (!dataList || dataList.length === 0) return;
+
+      let myIndex = dataList.findIndex(item => isSameStudent(item, currentUser));
+      if (myIndex === -1 && allLeaderboardData.length > 0) {
+        myIndex = allLeaderboardData.findIndex(item => isSameStudent(item, currentUser));
+      }
+
+      const rankBadge = document.getElementById('sticky-rank-badge');
+      const stickyExp = document.getElementById('sticky-exp-text');
+      const stickyMsg = document.getElementById('sticky-rank-message');
+      const topLevelLabel = document.getElementById('top-level-label');
+      const topExpLabel = document.getElementById('top-exp-label');
+      const topExpBar = document.getElementById('top-exp-bar');
+
+      const activePool = dataList.findIndex(item => isSameStudent(item, currentUser)) !== -1 ? dataList : allLeaderboardData;
+      if (myIndex !== -1 && activePool[myIndex]) {
+        const me = activePool[myIndex];
+        const myRank = myIndex + 1;
+        const myExp = Number(me.total_exp || 0);
+        const myLevel = Number(me.level || 1);
+        const top1 = activePool[0];
+
+        if (rankBadge) rankBadge.textContent = `#${myRank}`;
+        if (stickyExp) stickyExp.textContent = `• ${formatExp(myExp)} EXP`;
+        if (topLevelLabel) topLevelLabel.textContent = `Lv. ${myLevel}`;
+
+        const nextThreshold = myLevel >= 4 ? 5000 : myLevel === 3 ? 3500 : myLevel === 2 ? 2000 : 1000;
+        if (topExpLabel) topExpLabel.textContent = `${formatExp(myExp)}/${formatExp(nextThreshold)}`;
+        if (topExpBar) {
+          const pct = Math.min(100, Math.max(8, Math.round((myExp / nextThreshold) * 100)));
+          topExpBar.style.width = `${pct}%`;
+        }
+
+        if (stickyMsg) {
+          if (myRank === 1) {
+            stickyMsg.innerHTML = `Keren! Kamu memimpin di <span class="font-bold text-primary">Juara 1 (${escapeHtml(me.kelas)})</span> • 🔥 Streak ${Number(me.streak_days || 0)} hari! 👑`;
+          } else {
+            const diff = Math.max(1, Number(top1.total_exp || 0) - myExp + 1);
+            stickyMsg.innerHTML = `Butuh <span class="font-bold text-secondary">${formatExp(diff)} EXP lagi</span> untuk menyalip Juara 1 ${escapeHtml(top1.nama_lengkap)}! 🚀`;
+          }
+        }
+      }
+    }
+
+    function applyFilterAndRender() {
+      let filtered = allLeaderboardData.filter(item => matchesClass(item.kelas, activeClassFilter));
+      // Fallback jika nama kelas di DB tidak cocok saat muat awal agar data tetap terlihat
+      if (filtered.length === 0 && activeClassFilter === 'Kelas 5A' && allLeaderboardData.length > 0) {
+        filtered = allLeaderboardData;
+      }
+
+      const topThree = filtered.slice(0, 3);
+      const others = filtered.slice(3);
+
+      renderPodium(topThree, currentUserData);
+      renderLeaderboardList(others, currentUserData, filtered.length);
+      updateStickyAndHeader(filtered, currentUserData);
+    }
+
+    // Hydrate from localStorage & fetch dynamic leaderboard
     document.addEventListener('DOMContentLoaded', () => {
       const userRaw = localStorage.getItem('lms_user') || localStorage.getItem('lms_simulated_user');
       if (userRaw) {
         try {
           const user = JSON.parse(userRaw);
+          currentUserData = user;
           if (user.nama_lengkap) {
-            document.getElementById('podium-user-name').textContent = user.nama_lengkap;
+            const podiumUserEl = document.getElementById('podium-user-name');
+            if (podiumUserEl) podiumUserEl.textContent = user.nama_lengkap;
           }
           if (user.gamification) {
             const exp = user.gamification.total_exp || 1250;
             const lvl = user.gamification.level || 2;
-            document.getElementById('top-level-label').textContent = `Lv. ${lvl}`;
-            document.getElementById('podium-user-exp').textContent = exp.toLocaleString();
-            document.getElementById('sticky-exp-text').textContent = `• ${exp.toLocaleString()} EXP`;
+            const topLvlEl = document.getElementById('top-level-label');
+            const podiumExpEl = document.getElementById('podium-user-exp');
+            const stickyExpEl = document.getElementById('sticky-exp-text');
+            if (topLvlEl) topLvlEl.textContent = `Lv. ${lvl}`;
+            if (podiumExpEl) podiumExpEl.textContent = exp.toLocaleString();
+            if (stickyExpEl) stickyExpEl.textContent = `• ${exp.toLocaleString()} EXP`;
           }
         } catch (e) {
           console.error(e);
         }
       }
+
+      fetch('http://localhost:3000/api/leaderboard')
+        .then(res => res.json())
+        .then(result => {
+          if (result.status === 'ok' && Array.isArray(result.data)) {
+            console.log('Data leaderboard dari DB:', result.data);
+            allLeaderboardData = result.data;
+            applyFilterAndRender();
+          }
+        })
+        .catch(err => console.error('Gagal ambil leaderboard:', err));
     });
   </script>
 </body>
