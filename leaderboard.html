@@ -920,8 +920,8 @@
             const podiumExpEl = document.getElementById('podium-user-exp');
             const stickyExpEl = document.getElementById('sticky-exp-text');
             if (topLvlEl) topLvlEl.textContent = `Lv. ${lvl}`;
-            if (podiumExpEl) podiumExpEl.textContent = exp.toLocaleString();
-            if (stickyExpEl) stickyExpEl.textContent = `• ${exp.toLocaleString()} EXP`;
+            if (podiumExpEl) podiumExpEl.textContent = exp.toLocaleString('id-ID');
+            if (stickyExpEl) stickyExpEl.textContent = `• ${exp.toLocaleString('id-ID')} EXP`;
           }
         } catch (e) {
           console.error(e);

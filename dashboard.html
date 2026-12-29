@@ -1344,9 +1344,9 @@
             document.getElementById('student-title').textContent = `Level ${lvl} - ${title}`;
             document.getElementById('badge-level-number').textContent = lvl;
             document.getElementById('top-level-label').textContent = `Lv. ${lvl}`;
-            document.getElementById('exp-text').innerHTML = `${exp.toLocaleString()} <span class="text-on-surface-variant font-medium">/ 2.000 EXP</span>`;
-            document.getElementById('mini-user-exp').textContent = `${exp.toLocaleString()} EXP`;
-            document.getElementById('profile-exp').textContent = exp.toLocaleString();
+            document.getElementById('exp-text').innerHTML = `${exp.toLocaleString('id-ID')} <span class="text-on-surface-variant font-medium">/ 2.000 EXP</span>`;
+            document.getElementById('mini-user-exp').textContent = `${exp.toLocaleString('id-ID')} EXP`;
+            document.getElementById('profile-exp').textContent = exp.toLocaleString('id-ID');
           }
         } catch (e) {
           console.error('Error parsing user storage:', e);
